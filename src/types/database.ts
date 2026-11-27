@@ -379,6 +379,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_list_members: {
+        Args: never
+        Returns: { id: string; email: string; role_id: number; created_at: string }[]
+      }
       increment_post_view: { Args: { p_post_id: number }; Returns: undefined }
     }
     Enums: {

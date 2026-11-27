@@ -2,14 +2,21 @@ import { notFound } from "next/navigation"
 import { Suspense } from "react"
 import Container from "@mui/material/Container"
 import Box from "@mui/material/Box"
+import Stack from "@mui/material/Stack"
 import Typography from "@mui/material/Typography"
 import Button from "@mui/material/Button"
+import Chip from "@mui/material/Chip"
 import NextLink from "@/components/ui/NextLink"
 import { getMenuByPath } from "@/lib/menus"
 import { getAuthorNames, getPost, increaseViewCount } from "@/lib/posts"
+import { getAttachments } from "@/lib/files"
+import { canEditPost, getMenuPermission } from "@/lib/permissions"
 import { formatDate } from "@/lib/format"
 import PageHeader from "@/components/board/PageHeader"
+import PostContent from "@/components/board/PostContent"
+import Attachments from "@/components/board/Attachments"
 import Loading from "@/components/board/Loading"
+import DeletePostButton from "../_components/DeletePostButton"
 
 export default async function PostPage({ params }: PageProps<"/[section]/[slug]/[postId]">) {
   return (
@@ -29,8 +36,13 @@ async function PostDetail({ params }: { params: PageProps<"/[section]/[slug]/[po
   const post = await getPost(id)
   if (!post || post.menu_id !== found.menu.id) notFound()
 
-  await increaseViewCount(post.id)
-  const authors = await getAuthorNames([post.user_id])
+  const basePath = `/${section}/${slug}`
+  const [, authors, attachments, perm] = await Promise.all([
+    increaseViewCount(post.id),
+    getAuthorNames([post.user_id]),
+    getAttachments(post.id),
+    getMenuPermission(post.menu_id),
+  ])
 
   return (
     <>
@@ -38,6 +50,7 @@ async function PostDetail({ params }: { params: PageProps<"/[section]/[slug]/[po
       <Container maxWidth="md" component="article" sx={{ py: 5 }}>
         <Box sx={{ borderTop: 2, borderBottom: 1, borderColor: "divider", borderTopColor: "primary.main", py: 2.5 }}>
           <Typography variant="h5" component="h2">
+            {post.is_notice && <Chip label="공지" size="small" color="secondary" sx={{ mr: 1, verticalAlign: "middle" }} />}
             {post.title}
           </Typography>
           <Typography variant="body2" sx={{ mt: 1, color: "text.secondary" }}>
@@ -46,16 +59,22 @@ async function PostDetail({ params }: { params: PageProps<"/[section]/[slug]/[po
           </Typography>
         </Box>
 
-        {/* TODO: 에디터를 붙이면 HTML 렌더링으로 바꾸세요 */}
-        <Typography sx={{ minHeight: 160, py: 4, lineHeight: 2, whiteSpace: "pre-wrap", borderBottom: 1, borderColor: "divider" }}>
-          {post.content}
-        </Typography>
+        <PostContent content={post.content} sx={{ minHeight: 160, py: 4 }} />
+        <Attachments files={attachments} />
 
-        <Box sx={{ mt: 3, textAlign: "right" }}>
-          <Button component={NextLink} href={`/${section}/${slug}`} variant="outlined">
+        <Stack direction="row" spacing={1} sx={{ mt: 3, pt: 3, borderTop: 1, borderColor: "divider", justifyContent: "flex-end" }}>
+          {canEditPost(perm, post) && (
+            <>
+              <Button component={NextLink} href={`${basePath}/${post.id}/edit`} variant="outlined">
+                수정
+              </Button>
+              <DeletePostButton postId={post.id} />
+            </>
+          )}
+          <Button component={NextLink} href={basePath} variant="contained">
             목록
           </Button>
-        </Box>
+        </Stack>
       </Container>
     </>
   )

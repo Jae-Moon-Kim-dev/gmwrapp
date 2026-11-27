@@ -2,6 +2,8 @@ import type { Metadata } from "next"
 import { Suspense } from "react"
 import Container from "@mui/material/Container"
 import Typography from "@mui/material/Typography"
+import Box from "@mui/material/Box"
+import NextLink from "@/components/ui/NextLink"
 import LoginForm from "./LoginForm"
 
 export const metadata: Metadata = { title: "로그인" }
@@ -16,7 +18,12 @@ export default function LoginPage() {
       <Suspense>
         <LoginForm />
       </Suspense>
-      {/* TODO: 회원가입 페이지 (약관은 교회 상황에 맞게 새로 작성 필요) */}
+      <Typography variant="body2" sx={{ mt: 3, textAlign: "center", color: "text.secondary" }}>
+        아직 회원이 아니신가요?{" "}
+        <Box component={NextLink} href="/signup" sx={{ color: "primary.main", fontWeight: 700 }}>
+          회원가입
+        </Box>
+      </Typography>
     </Container>
   )
 }

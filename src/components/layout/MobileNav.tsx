@@ -10,10 +10,12 @@ import ListItemText from "@mui/material/ListItemText"
 import ListSubheader from "@mui/material/ListSubheader"
 import MenuIcon from "@mui/icons-material/Menu"
 import NextLink from "@/components/ui/NextLink"
-import type { MenuGroup } from "@/lib/menus"
+// server-only 파일이지만 type만 가져오므로 클라이언트 번들에 들어가지 않습니다.
+import type { NavGroup } from "@/lib/menus"
 
 // 모바일 햄버거 메뉴 (오른쪽에서 열리는 Drawer)
-export default function MobileNav({ menus }: { menus: MenuGroup[] }) {
+// 링크 주소는 Header(서버)에서 getNavMenus()로 미리 만들어 넘겨줍니다.
+export default function MobileNav({ menus }: { menus: NavGroup[] }) {
   const [open, setOpen] = useState(false)
 
   return (
@@ -32,11 +34,11 @@ export default function MobileNav({ menus }: { menus: MenuGroup[] }) {
                 <ListSubheader sx={{ fontWeight: 700, color: "primary.main" }}>{group.name}</ListSubheader>
               }
             >
-              {group.children.map((menu) => (
+              {group.links.map((menu) => (
                 <ListItemButton
                   key={menu.id}
                   component={NextLink}
-                  href={menu.url ?? "#"}
+                  href={menu.href}
                   onClick={() => setOpen(false)}
                   sx={{ pl: 3 }}
                 >

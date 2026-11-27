@@ -10,7 +10,6 @@ import ListItemText from "@mui/material/ListItemText"
 import DashboardIcon from "@mui/icons-material/Dashboard"
 import AccountTreeIcon from "@mui/icons-material/AccountTree"
 import LockIcon from "@mui/icons-material/Lock"
-import ArticleIcon from "@mui/icons-material/Article"
 import PeopleIcon from "@mui/icons-material/People"
 import { ADMIN_NAV, type AdminNavIcon } from "./navItems"
 
@@ -18,7 +17,6 @@ const ICONS: Record<AdminNavIcon, React.ReactNode> = {
   dashboard: <DashboardIcon fontSize="small" />,
   menus: <AccountTreeIcon fontSize="small" />,
   permissions: <LockIcon fontSize="small" />,
-  posts: <ArticleIcon fontSize="small" />,
   members: <PeopleIcon fontSize="small" />,
 }
 

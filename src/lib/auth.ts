@@ -14,6 +14,7 @@ export type CurrentUser = {
 
 /** 로그인 안 했으면 null. 한 요청 안에서는 한 번만 조회합니다. */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
+  // createClient() 안에서 io()를 불러 prerender에서 제외됩니다 (getClaims()의 Date.now() 대응).
   const supabase = await createClient()
   const { data } = await supabase.auth.getClaims()
   const claims = data?.claims
@@ -29,7 +30,8 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     id: claims.sub,
     email: (claims.email as string | undefined) ?? null,
     name: profile?.name ?? null,
-    role: (profile?.roles?.code as CurrentUser["role"]) ?? "member",
+    // profiles가 없으면 DB(private.current_role_id)와 똑같이 guest로 봅니다.
+    role: (profile?.roles?.code as CurrentUser["role"]) ?? "guest",
   }
 })
 

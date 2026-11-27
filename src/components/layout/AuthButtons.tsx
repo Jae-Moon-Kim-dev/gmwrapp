@@ -9,9 +9,14 @@ export default async function AuthButtons() {
 
   if (!user) {
     return (
-      <Button component={NextLink} href="/login" color="inherit" size="small">
-        로그인
-      </Button>
+      <Box sx={{ display: "flex", gap: 0.5 }}>
+        <Button component={NextLink} href="/login" color="inherit" size="small">
+          로그인
+        </Button>
+        <Button component={NextLink} href="/signup" color="inherit" size="small">
+          회원가입
+        </Button>
+      </Box>
     )
   }
 
